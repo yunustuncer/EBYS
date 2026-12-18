@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         EBYS Plus (Birleşik)
 // @namespace    http://tampermonkey.net/
-// @version      29.0.1
+// @version      29.0.2
 // @description  EBYS Plus (otomatik giriş, şablonlar, çoklu dosya) + Evrak Kaşe Asistanı (PDF önizleme kontrol yazıları ve havale tablosu) tek dosyada; ortak kurulum ve ortak ayarlar.
 // @author       Sen
 // @match        https://ebys.tkgm.gov.tr/edys-web/sistemeGiris.xhtml*
@@ -16,6 +16,32 @@
 
 // Hangi sayfadayız? PDF önizleme sayfasında sadece Kaşe Asistanı, diğerlerinde sadece EBYS Plus çalışır.
 const __EP_PDF_SAYFASI__ = location.pathname.includes('/pdfjs19/web/viewer.xhtml');
+
+
+/* ============================================================
+   EBYS OTURUMU AÇIK TUT (otomatik, arka planda)
+   Eski bookmarklet'in karşılığı: tüm pencere/iframe'lerde
+   ISbirDahaSorma = true yapar ve her saniye tekrar uygular.
+   ============================================================ */
+(function () {
+  const top_ = window.top;
+  function isaretle(w) {
+    try {
+      w.ISbirDahaSorma = true;
+      for (let i = 0; i < w.frames.length; i++) isaretle(w.frames[i]);
+    } catch (e) { /* farklı origin, yok say */ }
+  }
+  isaretle(top_);
+  try {
+    clearInterval(top_.__e);
+    top_.__e = setInterval(() => isaretle(top_), 1000);
+  } catch (e) {
+    // top erişilemezse kendi penceremizde çalıştır
+    setInterval(() => isaretle(window), 1000);
+  }
+})();
+
+
 
 /* ============================================================
    BÖLÜM 1 - EVRAK KAŞE ASİSTANI (PDF önizleme sayfası)
